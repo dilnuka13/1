@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPortal.lk - Complete Educational Resource</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sinhala:wght@400;700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+    <script src="https://js.hcaptcha.com/1/api.js" async defer></script>
+    <style>
+        @media (max-width: 768px) {
+            .mobile-menu {
+                display: none;
+            }
+            .mobile-menu.active {
+                display: block;
+            }
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecf5f0 100%);
+            color: #333;
+        }
+        .sinhala { font-family: 'Noto Sinhala', sans-serif; }
+        .gradient-header {
+            background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+            transform: translateY(0);
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .marquee-container {
+            width: 100%;
+            overflow: hidden;
+            white-space: nowrap;
+            box-sizing: border-box;
+            background-color: #fefcbf;
+            padding: 0.5rem 0;
+            border-radius: 0.5rem;
+            border: 1px solid #fcd34d;
+        }
+        .marquee-text {
+            display: inline-block;
+            padding-left: 100%;
+            animation: marquee 30s linear infinite;
+            color: #b45309;
+            font-weight: 500;
+        }
+        @keyframes marquee {
+            0%   { transform: translate(0, 0); }
+            100% { transform: translate(-100%, 0); }
+        }
+        .countdown-container {
+            margin-top: 1.5rem;
+            background-color: #d1fae5;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            border: 1px solid #34d399;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .countdown-title {
+            font-weight: bold;
+            color: #065f46;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+        .countdown-timer {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            font-size: 2.2rem;
+            color: #047857;
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+        }
+        .countdown-item {
+            background-color: #ecfdf5;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            min-width: 70px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        #backToTopBtn {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 30px;
+            z-index: 99;
+            border: none;
+            outline: none;
+            background-color: #047857;
+            color: white;
+            cursor: pointer;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 18px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.3s, transform 0.3s;
+        }
+        #backToTopBtn:hover {
+            background-color: #065f46;
+            transform: translateY(-2px);
+        }
+        .login-container {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .google-btn {
+            background: white;
+            color: #4285F4;
+            border: 1px solid #e2e8f0;
+        }
+        .google-btn:hover {
+            background: #f8fafc;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        .contact-icon-wrapper {
+            background-color: #d1fae5;
+            color: #047857;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+        }
+        .contact-icon-wrapper:hover {
+            transform: scale(1.1);
+            background-color: #a7f3d0;
+        }
+        .paper-item {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .paper-item:hover {
+            background-color: #e6fffa;
+            transform: translateX(5px);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <!-- Login Modal (Shown First) -->
+    <div id="loginModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="login-container rounded-xl overflow-hidden card-hover w-full max-w-md animate__animated animate__fadeInUp">
+            <div class="p-8">
+                <h2 class="text-2xl font-bold mb-6 text-center text-gray-800 bg-gray-50 py-3 px-4 rounded-lg">Login to Continue</h2>
+                
+                <!-- Centered hCaptcha -->
+                <div style="display: flex; justify-content: center; margin-bottom: 16px;">
+                    <div class="h-captcha" data-sitekey="2b2071d4-7eba-4f22-a38a-f36e34ca9ba6"></div>
+                </div>
+
+                <!-- Enhanced Google Login Button -->
+                <button onclick="googleLogin()" class="w-full flex items-center justify-center google-btn px-6 py-3 rounded-lg font-medium transition-colors mb-4 hover:shadow-md">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" viewBox="0 0 24 24">
+                        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+                        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+                    </svg>
+                    <span id="googleLoginText" class="font-medium">Login with Google</span>
+                </button>
+
+                <!-- Language Toggle Button -->
+                <div class="flex justify-center mt-4">
+                    <button onclick="toggleLanguage()" class="text-sm text-gray-600 hover:text-emerald-700 transition-colors">
+                        <span id="languageToggleText">සිංහලට මාරු වන්න</span>
+                    </button>
+                </div>
+
+                <!-- Status Message -->
+                <p id="status" class="text-sm text-center mt-6 text-red-600"></p>
+
+                <!-- Footer Note -->
+                <p class="text-center text-gray-500 text-sm mt-8">
+                    By logging in, you agree to our Terms of Service and Privacy Policy
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content (Hidden until login) -->
+    <div id="mainContent" class="hidden">
+        <!-- Header Section -->
+        <header class="gradient-header text-white shadow-lg">
+            <div class="container mx-auto px-4 py-4">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center">
+                        <button id="mobileMenuButton" class="md:hidden text-white mr-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                            </svg>
+                        </button>
+                        <div>
+                            <h1 class="text-2xl md:text-3xl font-bold" id="headerTitle">EduPortal.lk</h1>
+                            <p class="mt-1 text-emerald-100 text-sm" id="headerSubtitle">Complete Educational Resource Platform</p>
+                        </div>
+                    </div>
+                    <button id="langToggle" class="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-md text-sm font-medium transition-colors">
+                        සිංහල
+                    </button>
+                </div>
+                
+                <!-- Mobile Menu -->
+                <div id="mobileMenu" class="mobile-menu mt-4 md:hidden">
+                    <div class="flex flex-col space-y-2">
+                        <a href="#" class="text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-emerald-700" data-tab="home">Home</a>
+                        <a href="#" class="text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-emerald-700" data-tab="papers">Past Papers</a>
+                        <a href="#" class="text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-emerald-700" data-tab="results">Exam Results</a>
+                        <a href="#" class="text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-emerald-700" data-tab="ethaksalawa">E-Thaksalawa</a>
+                        <a href="#" class="text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-emerald-700" data-tab="calendar">School Calendar</a>
+                        <a href="#" class="text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-emerald-700" data-tab="notices">Notices</a>
+                        <a href="#" class="text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-emerald-700" data-tab="contact">Contact</a>
+                        <button onclick="logout()" class="text-left text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-emerald-700">Logout</button>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex space-x-4 mt-4">
+                    <a href="#" class="text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-emerald-700" data-tab="home">Home</a>
+                    <a href="#" class="text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-emerald-700" data-tab="papers">Past Papers</a>
+                    <a href="#" class="text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-emerald-700" data-tab="results">Exam Results</a>
+                    <a href="#" class="text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-emerald-700" data-tab="ethaksalawa">E-Thaksalawa</a>
+                    <a href="#" class="text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-emerald-700" data-tab="calendar">School Calendar</a>
+                    <a href="#" class="text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-emerald-700" data-tab="notices">Notices</a>
+                    <a href="#" class="text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-emerald-700" data-tab="contact">Contact</a>
+                    <button onclick="logout()" class="text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-emerald-700">Logout</button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="flex-grow container mx-auto px-4 py-8">
+            <!-- Home Tab -->
+            <div id="home" class="tab-content active">
+                <div class="animate__animated animate__fadeIn">
+                    <h2 class="text-2xl md:text-3xl font-bold text-emerald-800 mb-8 text-center">Welcome to EduPortal.lk</h2>
+                    
+                    <!-- Search Bar -->
+                    <div class="mb-8">
+                        <div class="flex justify-center max-w-2xl mx-auto rounded-lg overflow-hidden shadow-lg">
+                            <input type="text" id="globalSearch" placeholder="Search resources, papers, notices..." 
+                                   class="w-full p-3 md:p-4 border-none focus:outline-none focus:ring-2 focus:ring-emerald-300 text-gray-800 text-base md:text-lg">
+                            <button onclick="globalSearch()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 md:py-4 font-medium transition-colors flex items-center justify-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 md:h-6 md:w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                                <span>Search</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Urgent Message Marquee -->
+                    <div class="marquee-container mb-8">
+                        <p class="marquee-text" id="urgentMessage">All subjects are not yet added. Please try again after the update. The next update will be released on 2025.09.21.</p>
+                    </div>
+
+                    <!-- Countdown Timer -->
+                    <div class="countdown-container mb-8">
+                        <h3 class="countdown-title">2025 A/L Start Countdown</h3>
+                        <div class="countdown-timer">
+                            <div class="countdown-item">
+                                <span id="days">00</span><span>Days</span>
+                            </div>
+                            <div class="countdown-item">
+                                <span id="hours">00</span><span>Hours</span>
+                            </div>
+                            <div class="countdown-item">
+                                <span id="minutes">00</span><span>Minutes</span>
+                            </div>
+                            <div class="countdown-item">
+                                <span id="seconds">00</span><span>Seconds</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Access Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-white p-6 rounded-xl shadow-md card-hover text-center">
+                            <div class="bg-blue-100 p-3 rounded-full inline-flex items-center justify-center mb-4">
+                                <i class="fas fa-file-pdf text-blue-600 text-2xl"></i>
+                            </div>
+                            <h3 class="text-lg font-semibold text-gray-800 mb-2">Past Papers</h3>
+                            <p class="text-gray-600 mb-4">Access A/L past papers and marking schemes</p>
+                            <a href="#" data-tab="papers" class="text-blue-600 hover:text-blue-800 font-medium">View Papers →</a>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-xl shadow-md card-hover text-center">
+                            <div class="bg-green-100 p-3 rounded-full inline-flex items-center justify-center mb-4">
+                                <i class="fas fa-chart-line text-green-600 text-2xl"></i>
+                            </div>
+                            <h3 class="text-lg font-semibold text-gray-800 mb-2">Exam Results</h3>
+                            <p class="text-gray-600 mb-4">Check latest examination results</p>
+                            <a href="#" data-tab="results" class="text-green-600 hover:text-green-800 font-medium">Check Results →</a>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-xl shadow-md card-hover text-center">
+                            <div class="bg-purple-100 p-3 rounded-full inline-flex items-center justify-center mb-4">
+                                <i class="fas fa-calendar-alt text-purple-600 text-2xl"></i>
+                            </div>
+                            <h3 class="text-lg font-semibold text-gray-800 mb-2">School Calendar</h3>
+                            <p class="text-gray-600 mb-4">View important academic dates</p>
+                            <a href="#" data-tab="calendar" class="text-purple-600 hover:text-purple-800 font-medium">View Calendar →</a>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-xl shadow-md card-hover text-center">
+                            <div class="bg-red-100 p-3 rounded-full inline-flex items-center justify-center mb-4">
+                                <i class="fas fa-bullhorn text-red-600 text-2xl"></i>
+                            </div>
+                            <h3 class="text-lg font-semibold text-gray-800 mb-2">Notices</h3>
+                            <p class="text-gray-600 mb-4">Latest announcements and notices</p>
+                            <a href="#" data-tab="notices" class="text-red-600 hover:text-red-800 font-medium">View Notices →</a>
+                        </div>
+                    </div>
+
+                    <!-- Recent Updates Section -->
+                    <div class="bg-white p-6 rounded-xl shadow-md">
+                        <h3 class="text-xl font-semibold text-emerald-800 mb-4">Recent Updates</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-start">
+                                <div class="bg-emerald-100 p-2 rounded-full mr-4">
+                                    <i class="fas fa-plus-circle text-emerald-600"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-gray-800">New Engineering Technology Papers Added</h4>
+                                    <p class="text-gray-600 text-sm">2020-2023 past papers and marking schemes now available</p>
+                                    <p class="text-gray-500 text-xs">Posted on: 2025-08-15</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="bg-blue-100 p-2 rounded-full mr-4">
+                                    <i class="fas fa-bullhorn text-blue-600"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-gray-800">2025 A/L Examination Schedule Released</h4>
+                                    <p class="text-gray-600 text-sm">Official examination dates published by the Department of Examinations</p>
+                                    <p class="text-gray-500 text-xs">Posted on: 2025-08-10</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="bg-purple-100 p-2 rounded-full mr-4">
+                                    <i class="fas fa-book text-purple-600"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-gray-800">New Quiz Feature Available</h4>
+                                    <p class="text-gray-600 text-sm">Test your knowledge with subject-specific quizzes</p>
+                                    <p class="text-gray-500 text-xs">Posted on: 2025-08-05</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Other tabs will be implemented similarly -->
+            <!-- Past Papers Tab -->
+            <div id="papers" class="tab-content">
+                <h2 class="text-2xl md:text-3xl font-bold text-emerald-800 mb-8 text-center">Past Papers & Marking Schemes</h2>
+                <!-- Content from your original index.html would go here -->
+                <p class="text-center text-gray-600">This section would contain the stream selection and paper browsing interface.</p>
+            </div>
+
+            <!-- Exam Results Tab -->
+            <div id="results" class="tab-content">
+                <h2 class="text-2xl md:text-3xl font-bold text-emerald-800 mb-8 text-center">Exam Results</h2>
+                <div class="bg-white p-6 rounded-xl shadow-md">
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-3">Check Examination Results</h3>
+                        <p class="text-gray-600 mb-4">Access results from various national examinations</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                            <a href="https://www.doenets.lk/examresults" target="_blank" class="bg-blue-100 hover:bg-blue-200 p-4 rounded-lg flex items-center justify-between transition-colors">
+                                <div>
+                                    <h4 class="font-medium text-blue-800">G.C.E. Advanced Level</h4>
+                                    <p class="text-blue-600 text-sm">Department of Examinations</p>
+                                </div>
+                                <i class="fas fa-external-link-alt text-blue-600"></i>
+                            </a>
+                            
+                            <a href="https://results.exams.gov.lk/" target="_blank" class="bg-green-100 hover:bg-green-200 p-4 rounded-lg flex items-center justify-between transition-colors">
+                                <div>
+                                    <h4 class="font-medium text-green-800">G.C.E. Ordinary Level</h4>
+                                    <p class="text-green-600 text-sm">Department of Examinations</p>
+                                </div>
+                                <i class="fas fa-external-link-alt text-green-600"></i>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-3">Recent Result Updates</h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                                <div>
+                                    <h4 class="font-medium">2023 A/L Results</h4>
+                                    <p class="text-sm text-gray-600">Released on: 2024-01-15</p>
+                                </div>
+                                <a href="https://www.doenets.lk/examresults" class="text-emerald-600 hover:text-emerald-800 font-medium flex items-center">
+                                    Check <i class="fas fa-arrow-right ml-1"></i>
+                                </a>
+                            </div>
+                            
+                            <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                                <div>
+                                    <h4 class="font-medium">2023 O/L Results</h4>
+                                    <p class="text-sm text-gray-600">Released on: 2024-02-20</p>
+                                </div>
+                                <a href="https://results.exams.gov.lk/" class="text-emerald-600 hover:text-emerald-800 font-medium flex items-center">
+                                    Check <i class="fas fa-arrow-right ml-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- E-Thaksalawa Tab -->
+            <div id="ethaksalawa" class="tab-content">
+                <h2 class="text-2xl md:text-3xl font-bold text-emerald-800 mb-8 text-center">E-Thaksalawa Integration</h2>
+                <div class="bg-white p-6 rounded-xl shadow-md">
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-3">Access E-Thaksalawa Resources</h3>
+                        <p class="text-gray-600 mb-4">E-Thaksalawa is the official learning management system of the Ministry of Education</p>
+                        
+                        <div class="bg-blue-50 p-4 rounded-lg mb-6">
+                            <div class="flex items-start">
+                                <div class="bg-blue-100 p-3 rounded-full mr-4">
+                                    <i class="fas fa-graduation-cap text-blue-600"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-blue-800 mb-2">Login to E-Thaksalawa</h4>
+                                    <p class="text-blue-600 text-sm mb-3">Access your personalized learning portal</p>
+                                    <a href="https://www.e-thaksalawa.moe.gov.lk/" target="_blank" class="inline-flex items-center bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                                        Go to E-Thaksalawa <i class="fas fa-external-link-alt ml-2"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-3">Available Resources</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <div class="flex items-center mb-3">
+                                    <div class="bg-purple-100 p-2 rounded-full mr-3">
+                                        <i class="fas fa-book-open text-purple-600"></i>
+                                    </div>
+                                    <h4 class="font-medium text-gray-800">Learning Materials</h4>
+                                </div>
+                                <p class="text-gray-600 text-sm">Textbooks, lessons, and educational content for all grades</p>
+                            </div>
+                            
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <div class="flex items-center mb-3">
+                                    <div class="bg-green-100 p-2 rounded-full mr-3">
+                                        <i class="fas fa-video text-green-600"></i>
+                                    </div>
+                                    <h4 class="font-medium text-gray-800">Video Lessons</h4>
+                                </div>
+                                <p class="text-gray-600 text-sm">Recorded lessons by experienced teachers</p>
+                            </div>
+                            
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <div class="flex items-center mb-3">
+                                    <div class="bg-red-100 p-2 rounded-full mr-3">
+                                        <i class="fas fa-tasks text-red-600"></i>
+                                    </div>
+                                    <h4 class="font-medium text-gray-800">Activities</h4>
+                                </div>
+                                <p class="text-gray-600 text-sm">Interactive exercises and assignments</p>
+                            </div>
+                            
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <div class="flex items-center mb-3">
+                                    <div class="bg-yellow-100 p-2 rounded-full mr-3">
+                                        <i class="fas fa-chalkboard-teacher text-yellow-600"></i>
+                                    </div>
+                                    <h4 class="font-medium text-gray-800">Teacher Guides</h4>
+                                </div>
+                                <p class="text-gray-600 text-sm">Resources and guides for educators</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- School Calendar Tab -->
+            <div id="calendar" class="tab-content">
+                <h2 class="text-2xl md:text-3xl font-bold text-emerald-800 mb-8 text-center">School Calendar & Important Dates</h2>
+                <div class="bg-white p-6 rounded-xl shadow-md">
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">2025 Academic Calendar</h3>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Event</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    <tr>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-800">2025-01-06</td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-800">First Day of School</td>
+                                        <td class="px-4 py-4 text-sm text-gray-600">Beginning of the 2025 academic year</td>
+                                    </tr>
+                                    <tr class="bg-gray-50">
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-800">2025-04-10</td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-800">Sinhala & Tamil New Year</td>
+                                        <td class="px-4 py-4 text-sm text-gray-600">School holidays</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-800">2025-05-01</td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-800">May Day</td>
+                                        <td class="px-4 py-4 text-sm text-gray-600">Public holiday</td>
+                                    </tr>
+                                    <tr class="bg-gray-50">
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-800">2025-07-01 to 2025-07-31</td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-800">First Term Exams</td>
+                                        <td class="px-4 py-4 text-sm text-gray-600">First term examination period</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-800">2025-08-15</td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-800">Second Term Begins</td>
+                                        <td class="px-4 py-4 text-sm text-gray-600">Start of the second term</td>
+                                    </tr>
+                                    <tr class="bg-gray-50">
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-800">2025-11-10</td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-800">A/L Exams Begin</td>
+                                        <td class="px-4 py-4 text-sm text-gray-600">G.C.E. Advanced Level examination period starts</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-800">2025-12-15</td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-800">O/L Exams Begin</td>
+                                        <td class="px-4 py-4 text-sm text-gray-600">G.C.E. Ordinary Level examination period starts</td>
+                                    </tr>
+                                    <tr class="bg-gray-50">
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-800">2025-12-20</td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-800">End of Academic Year</td>
+                                        <td class="px-4 py-4 text-sm text-gray-600">Last day of the 2025 academic year</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Download Calendar</h3>
+                        <div class="flex flex-wrap gap-4">
+                            <a href="#" class="flex items-center bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-4 py-2 rounded-lg transition-colors">
+                                <i class="fas fa-download mr-2"></i> PDF Version
+                            </a>
+                            <a href="#" class="flex items-center bg-blue-100 hover:bg-blue-200 text-blue-800 px-4 py-2 rounded-lg transition-colors">
+                                <i class="fas fa-download mr-2"></i> Excel Version
+                            </a>
+                            <a href="#" class="flex items-center bg-purple-100 hover:bg-purple-200 text-purple-800 px-4 py-2 rounded-lg transition-colors">
+                                <i class="fas fa-calendar-plus mr-2"></i> Add to Google Calendar
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notices Tab -->
+            <div id="notices" class="tab-content">
+                <h2 class="text-2xl md:text-3xl font-bold text-emerald-800 mb-8 text-center">Important Notices & Announcements</h2>
+                <div class="bg-white p-6 rounded-xl shadow-md">
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Latest Announcements</h3>
+                        
+                        <div class="space-y-4">
+                            <div class="border-l-4 border-red-500 pl-4 py-2 bg-red-50">
+                                <h4 class="font-medium text-red-800">Urgent: A/L Exam Schedule Update</h4>
+                                <p class="text-red-600 text-sm mb-2">Published: 2025-08-20</p>
+                                <p class="text-gray-700">The Department of Examinations has announced changes to the 2025 A/L examination schedule. Please download the updated timetable.</p>
+                                <a href="#" class="inline-block mt-2 text-red-600 hover:text-red-800 font-medium flex items-center">
+                                    Download Notice <i class="fas fa-download ml-2"></i>
+                                </a>
+                            </div>
+                            
+                            <div class="border-l-4 border-blue-500 pl-4 py-2 bg-blue-50">
+                                <h4 class="font-medium text-blue-800">School Term Dates Revised</h4>
+                                <p class="text-blue-600 text-sm mb-2">Published: 2025-08-15</p>
+                                <p class="text-gray-700">The Ministry of Education has revised the school term dates for the remainder of 2025. Please check the updated calendar.</p>
+                                <a href="#" class="inline-block mt-2 text-blue-600 hover:text-blue-800 font-medium flex items-center">
+                                    View Details <i class="fas fa-arrow-right ml-2"></i>
+                                </a>
+                            </div>
+                            
+                            <div class="border-l-4 border-green-500 pl-4 py-2 bg-green-50">
+                                <h4 class="font-medium text-green-800">Scholarship Applications Open</h4>
+                                <p class="text-green-600 text-sm mb-2">Published: 2025-08-10</p>
+                                <p class="text-gray-700">Applications for the 2025 National Scholarship Program are now open. Eligible students are encouraged to apply before the deadline.</p>
+                                <a href="#" class="inline-block mt-2 text-green-600 hover:text-green-800 font-medium flex items-center">
+                                    Apply Now <i class="fas fa-external-link-alt ml-2"></i>
+                                </a>
+                            </div>
+                            
+                            <div class="border-l-4 border-purple-500 pl-4 py-2 bg-purple-50">
+                                <h4 class="font-medium text-purple-800">New Online Learning Platform</h4>
+                                <p class="text-purple-600 text-sm mb-2">Published: 2025-08-05</p>
+                                <p class="text-gray-700">The Ministry of Education has launched a new online learning platform with enhanced features for students and teachers.</p>
+                                <a href="#" class="inline-block mt-2 text-purple-600 hover:text-purple-800 font-medium flex items-center">
+                                    Access Platform <i class="fas fa-external-link-alt ml-2"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Notice Archives</h3>
+                        <div class="flex items-center">
+                            <select class="border border-gray-300 rounded-lg px-4 py-2 mr-3 focus:outline-none focus:ring-2 focus:ring-emerald-300">
+                                <option>Select Month</option>
+                                <option>August 2025</option>
+                                <option>July 2025</option>
+                                <option>June 2025</option>
+                                <option>May 2025</option>
+                            </select>
+                            <select class="border border-gray-300 rounded-lg px-4 py-2 mr-3 focus:outline-none focus:ring-2 focus:ring-emerald-300">
+                                <option>Select Category</option>
+                                <option>Examinations</option>
+                                <option>Scholarships</option>
+                                <option>School Events</option>
+                                <option>Curriculum Updates</option>
+                            </select>
+                            <button class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                                Filter
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Tab -->
+            <div id="contact" class="tab-content">
+                <h2 class="text-2xl md:text-3xl font-bold text-emerald-800 mb-8 text-center">Contact Us</h2>
+                <div class="bg-white p-6 rounded-xl shadow-md">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">Get in Touch</h3>
+                            <p class="text-gray-600 mb-6">Have questions or need assistance? Reach out to our support team.</p>
+                            
+                            <div class="space-y-4">
+                                <div class="flex items-start">
+                                    <div class="contact-icon-wrapper p-3 rounded-full mr-4">
+                                        <i class="fas fa-envelope text-emerald-600"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-gray-800">Email Us</h4>
+                                        <p class="text-gray-600">support@eduportal.lk</p>
+                                        <p class="text-gray-600">info@eduportal.lk</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start">
+                                    <div class="contact-icon-wrapper p-3 rounded-full mr-4">
+                                        <i class="fas fa-phone-alt text-emerald-600"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-gray-800">Call Us</h4>
+                                        <p class="text-gray-600">+94 11 234 5678</p>
+                                        <p class="text-gray-600">+94 77 123 4567</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start">
+                                    <div class="contact-icon-wrapper p-3 rounded-full mr-4">
+                                        <i class="fas fa-map-marker-alt text-emerald-600"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-gray-800">Visit Us</h4>
+                                        <p class="text-gray-600">123 Education Street,</p>
+                                        <p class="text-gray-600">Colombo 07, Sri Lanka</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">Send a Message</h3>
+                            <form>
+                                <div class="mb-4">
+                                    <label for="name" class="block text-gray-700 text-sm font-medium mb-2">Your Name</label>
+                                    <input type="text" id="name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-300" placeholder="Enter your name">
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <label for="email" class="block text-gray-700 text-sm font-medium mb-2">Email Address</label>
+                                    <input type="email" id="email" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-300" placeholder="Enter your email">
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <label for="subject" class="block text-gray-700 text-sm font-medium mb-2">Subject</label>
+                                    <input type="text" id="subject" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-300" placeholder="Enter subject">
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <label for="message" class="block text-gray-700 text-sm font-medium mb-2">Message</label>
+                                    <textarea id="message" rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-300" placeholder="Enter your message"></textarea>
+                                </div>
+                                
+                                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-lg font-medium transition-colors w-full">
+                                    Send Message
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-gray-800 text-white py-8">
+            <div class="container mx-auto px-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div>
+                        <h3 class="text-xl font-bold mb-4">EduPortal.lk</h3>
+                        <p class="text-gray-400">Your complete educational resource platform for Sri Lankan students.</p>
+                        <div class="flex mt-4 space-x-4">
+                            <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                                <i class="fab fa-facebook-f"></i>
+                            </a>
+                            <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                                <i class="fab fa-twitter"></i>
+                            </a>
+                            <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                            <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                                <i class="fab fa-youtube"></i>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4">Quick Links</h3>
+                        <ul class="space-y-2">
+                            <li><a href="#" data-tab="home" class="text-gray-400 hover:text-white transition-colors">Home</a></li>
+                            <li><a href="#" data-tab="papers" class="text-gray-400 hover:text-white transition-colors">Past Papers</a></li>
+                            <li><a href="#" data-tab="results" class="text-gray-400 hover:text-white transition-colors">Exam Results</a></li>
+                            <li><a href="#" data-tab="ethaksalawa" class="text-gray-400 hover:text-white transition-colors">E-Thaksalawa</a></li>
+                            <li><a href="#" data-tab="calendar" class="text-gray-400 hover:text-white transition-colors">School Calendar</a></li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4">Legal</h3>
+                        <ul class="space-y-2">
+                            <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Privacy Policy</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Terms of Service</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Copyright Notice</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Disclaimer</a></li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="border-t border-gray-700 mt-8 pt-6 text-center text-gray-400 text-sm">
+                    <p>&copy; 2025 EduPortal.lk. All rights reserved.</p>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Back to Top Button -->
+        <button id="backToTopBtn" title="Go to top">
+            <i class="fas fa-arrow-up"></i>
+        </button>
+    </div>
+
+    <script>
+        // Language state (false = English, true = Sinhala)
+        let isSinhala = false;
+        
+        // Initialize Firebase (demo config - replace with your own)
+        const firebaseConfig = {
+            apiKey: "AIzaSyDemoAPIKeyForEduPortalApp",
+            authDomain: "eduportal-app.firebaseapp.com",
+            projectId: "eduportal-app",
+            storageBucket: "eduportal-app.appspot.com",
+            messagingSenderId: "1234567890",
+            appId: "1:1234567890:web:abcdef123456"
+        };
+        
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        
+        // DOM elements
+        const loginModal = document.getElementById('loginModal');
+        const mainContent = document.getElementById('mainContent');
+        const mobileMenuButton = document.getElementById('mobileMenuButton');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const langToggle = document.getElementById('langToggle');
+        const backToTopBtn = document.getElementById('backToTopBtn');
+        const tabLinks = document.querySelectorAll('[data-tab]');
+        const tabContents = document.querySelectorAll('.tab-content');
+        
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Show login modal first
+            loginModal.classList.remove('hidden');
+            mainContent.classList.add('hidden');
+            
+            // Initialize countdown timer
+            initializeCountdown();
+            
+            // Set up tab navigation
+            tabLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const tabId = this.getAttribute('data-tab');
+                    switchTab(tabId);
+                });
+            });
+            
+            // Set up mobile menu toggle
+            mobileMenuButton.addEventListener('click', function() {
+                mobileMenu.classList.toggle('active');
+            });
+            
+            // Set up language toggle
+            langToggle.addEventListener('click', function() {
+                toggleLanguage();
+            });
+            
+            // Set up back to top button
+            window.onscroll = function() {
+                toggleBackToTopButton();
+            };
+            
+            backToTopBtn.addEventListener('click', function() {
+                scrollToTop();
+            });
+        });
+        
+        // Google login function
+        function googleLogin() {
+            const status = document.getElementById('status');
+            const googleLoginText = document.getElementById('googleLoginText');
+            
+            // Show loading state
+            googleLoginText.textContent = isSinhala ? 'පූරණය වෙමින්...' : 'Loading...';
+            
+            // Simulate login process (in a real app, this would use Firebase Auth)
+            setTimeout(() => {
+                // Hide login modal and show main content
+                loginModal.classList.add('hidden');
+                mainContent.classList.remove('hidden');
+                
+                // Reset button text
+                googleLoginText.textContent = isSinhala ? 'Google සමඟින් ඇතුල් වන්න' : 'Login with Google';
+                
+                // Show welcome message
+                alert(isSinhala ? 'ඔබ සාර්ථකව ඇතුල් විය!' : 'You have successfully logged in!');
+            }, 1500);
+        }
+        
+        // Logout function
+        function logout() {
+            // Show login modal and hide main content
+            loginModal.classList.remove('hidden');
+            mainContent.classList.add('hidden');
+            
+            // Show logout message
+            alert(isSinhala ? 'ඔබ සාර්ථකව ඉවත් විය!' : 'You have successfully logged out!');
+        }
+        
+        // Toggle language function
+        function toggleLanguage() {
+            isSinhala = !isSinhala;
+            updateLanguage();
+        }
+        
+        // Update UI based on language
+        function updateLanguage() {
+            const headerTitle = document.getElementById('headerTitle');
+            const headerSubtitle = document.getElementById('headerSubtitle');
+            const langToggle = document.getElementById('langToggle');
+            const languageToggleText = document.getElementById('languageToggleText');
+            const googleLoginText = document.getElementById('googleLoginText');
+            const urgentMessage = document.getElementById('urgentMessage');
+            
+            if (isSinhala) {
+                headerTitle.textContent = 'අධ්‍යාපන ද්වාරය.lk';
+                headerSubtitle.textContent = 'සම්පූර්ණ අධ්‍යාපන සම්පත් වේදිකාව';
+                langToggle.textContent = 'English';
+                languageToggleText.textContent = 'Switch to English';
+                googleLoginText.textContent = 'Google සමඟින් ඇතුල් වන්න';
+                urgentMessage.textContent = 'සියලුම විෂයයන් තවමත් එකතු කර නොමැත. යාවත්කාලීන කිරීමෙන් පසු නැවත උත්සාහ කරන්න. ඊළඟ යාවත්කාලීනය 2025.09.21 දින නිකුත් කෙරේ.';
+            } else {
+                headerTitle.textContent = 'EduPortal.lk';
+                headerSubtitle.textContent = 'Complete Educational Resource Platform';
+                langToggle.textContent = 'සිංහල';
+                languageToggleText.textContent = 'සිංහලට මාරු වන්න';
+                googleLoginText.textContent = 'Login with Google';
+                urgentMessage.textContent = 'All subjects are not yet added. Please try again after the update. The next update will be released on 2025.09.21.';
+            }
+        }
+        
+        // Switch tabs function
+        function switchTab(tabId) {
+            // Hide all tab contents
+            tabContents.forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show the selected tab content
+            document.getElementById(tabId).classList.add('active');
+            
+            // Close mobile menu if open
+            if (mobileMenu.classList.contains('active')) {
+                mobileMenu.classList.remove('active');
+            }
+        }
+        
+        // Initialize countdown timer
+        function initializeCountdown() {
+            // Set the date we're counting down to (A/L exam start date)
+            const countDownDate = new Date("Nov 10, 2025 08:00:00").getTime();
+            
+            // Update the count down every 1 second
+            const countdownFunction = setInterval(function() {
+                // Get today's date and time
+                const now = new Date().getTime();
+                
+                // Find the distance between now and the count down date
+                const distance = countDownDate - now;
+                
+                // Time calculations for days, hours, minutes and seconds
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                
+                // Display the result
+                document.getElementById("days").textContent = days;
+                document.getElementById("hours").textContent = hours;
+                document.getElementById("minutes").textContent = minutes;
+                document.getElementById("seconds").textContent = seconds;
+                
+                // If the count down is over, write some text
+                if (distance < 0) {
+                    clearInterval(countdownFunction);
+                    document.getElementById("days").textContent = "0";
+                    document.getElementById("hours").textContent = "0";
+                    document.getElementById("minutes").textContent = "0";
+                    document.getElementById("seconds").textContent = "0";
+                }
+            }, 1000);
+        }
+        
+        // Global search function
+        function globalSearch() {
+            const searchTerm = document.getElementById('globalSearch').value;
+            if (searchTerm.trim() !== '') {
+                alert((isSinhala ? 'සෙවීම: ' : 'Searching for: ') + searchTerm);
+                // In a real application, this would perform the search and display results
+            }
+        }
+        
+        // Back to top button functions
+        function toggleBackToTopButton() {
+            if (document.body.scrollTop > 20 || document.documentElement.scrollTop > 20) {
+                backToTopBtn.style.display = "block";
+            } else {
+                backToTopBtn.style.display = "none";
+            }
+        }
+        
+        function scrollToTop() {
+            document.body.scrollTop = 0; // For Safari
+            document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
+        }
+    </script>
+</body>
+</html>
